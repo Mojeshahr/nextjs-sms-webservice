@@ -46,7 +46,7 @@ messages until someone fills them in.
 Each handler carries `// docs:start` and `// docs:end`. The region between them
 is lifted verbatim into the method's page on docs.payam-resan.com.
 
-The layout is the same as every other language repository: `examples/v3/` with
+The layout is the same across versions: `examples/v3/` and `examples/v4/`, with
 one file per operation, named after the reference page slug. Do not move them
 into an `app/` tree to make the repository runnable. That costs thirteen one-line
 re-export files, a Next.js dependency and a build step, all so the repository
@@ -79,6 +79,9 @@ silently ignores `paths`, so `@/…` imports stop resolving with a misleading
 
 Keep that in `AGENTS.md`, because it is the reader's problem, not ours.
 
+Every upstream request must include `source-app: fsc-nextjs`. Keep that value
+literal in the route so the service can identify requests from this repository.
+
 ## Rule five: a version is a folder
 
 A new service version means a new `examples/v<n>/`. No file inside an existing
@@ -96,6 +99,7 @@ and the example key is `123456-XXXXXXXXXXXXXXX`.
 | Path | What it holds |
 |---|---|
 | `examples/v3/` | one handler per service operation, lifted into the docs |
+| `examples/v4/` | one handler per V4 service operation, lifted into the docs |
 | `lib/session.ts` | the authorization stub the customer replaces |
 
 ## Before every commit

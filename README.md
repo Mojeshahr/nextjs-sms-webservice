@@ -9,7 +9,7 @@
 اتصال به وب‌سرویس <a href="https://payam-resan.com"><b>پنل پیامکی پیام رسان</b></a> با Next.js<br>
 یک روت به‌ازای هر متد سرویس، با کلیدی که هیچ‌وقت به مرورگر نمی‌رسد
 
-[![API](https://img.shields.io/badge/API-V3-0a7cbd)](https://payam-resan.com)
+[![API](https://img.shields.io/badge/API-V3%20%26%20V4-0a7cbd)](https://payam-resan.com)
 [![Next.js](https://img.shields.io/badge/Next.js-15-000000)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)](tsconfig.json)
 [![License](https://img.shields.io/badge/license-MIT-6e7781)](LICENSE)
@@ -48,7 +48,7 @@ cp lib/session.ts                   ~/my-app/lib/session.ts
 `1234567` است، خطوطش ساختگی‌اند، و هر کلیدی را می‌پذیرد. پس موفق شدن روی آن
 چیزی درباره معتبر بودن کلیدتان نمی‌گوید.
 
-## متدها
+## متدهای نسخه ۳
 
 <div dir="rtl">
 
@@ -69,6 +69,48 @@ cp lib/session.ts                   ~/my-app/lib/session.ts
 | [get-inbox.ts](examples/v3/get-inbox.ts) | `GetInbox` | پیامک‌های رسیده |
 
 </div>
+
+## متدهای نسخه ۴
+
+نسخه ۴ از نشانی `/uapi/v4`، بدنه‌های JSON با نام‌گذاری کوچک، و پاکت پاسخ
+`success`، `errorCode`، `error`، `moreInfo` و `result` استفاده می‌کند.
+شناسه‌های پیام، پی‌گیری، گروه و کمپین در این نمونه‌ها رشته هستند.
+
+<div dir="rtl">
+
+| نمونه | روش و مسیر | کار |
+|---|---|---|
+| [get-account-info.ts](examples/v4/get-account-info.ts) | `POST /GetAccountInfo` | اعتبار و خطوط مجاز |
+| [send.ts](examples/v4/send.ts) | `POST /Send` | یک متن به گیرندگان با شناسه پی‌گیری |
+| [send-bulk.ts](examples/v4/send-bulk.ts) | `POST /SendBulk` | یک متن به چند گیرنده |
+| [send-multiple.ts](examples/v4/send-multiple.ts) | `POST /SendMultiple` | متن متفاوت برای هر گیرنده |
+| [send-otp.ts](examples/v4/send-otp.ts) | `POST /SendOtp` | کد پیامکی ۴ تا ۸ رقمی |
+| [send-voice-otp.ts](examples/v4/send-voice-otp.ts) | `POST /SendVoiceOtp` | کد ۴ تا ۸ رقمی با تماس صوتی |
+| [send-token-multi.ts](examples/v4/send-token-multi.ts) | `POST /SendTokenMulti` | قالب تأییدشده برای چند گیرنده |
+| [send-token-single.ts](examples/v4/send-token-single.ts) | `POST /SendTokenSingle` | قالب با پارامترهای جداگانه |
+| [send-token-single-get.ts](examples/v4/send-token-single-get.ts) | `GET /SendTokenSingle` | قالب با پارامترهای query |
+| [send-token-single-concat-param.ts](examples/v4/send-token-single-concat-param.ts) | `POST /SendTokenSingleConcatParam` | قالب با پارامترهای جداشده با ; |
+| [send-token-single-concat-param-get.ts](examples/v4/send-token-single-concat-param-get.ts) | `GET /SendTokenSingleConcatParam` | همان، با پارامترهای query |
+| [get-token.ts](examples/v4/get-token.ts) | `POST /GetToken` | فهرست قالب‌ها و وضعیت تأیید |
+| [status-by-id.ts](examples/v4/status-by-id.ts) | `POST /StatusById` | وضعیت تحویل با شناسه پیام |
+| [status-by-user-trace-id.ts](examples/v4/status-by-user-trace-id.ts) | `POST /StatusByUserTraceId` | وضعیت با شناسه پی‌گیری شما |
+| [get-inbox.ts](examples/v4/get-inbox.ts) | `POST /GetInbox` | پیام‌های خوانده‌نشده |
+| [phonebook-groups.ts](examples/v4/phonebook-groups.ts) | `POST /phonebook/groups` | فهرست گروه‌های دفترچه تلفن |
+| [phonebook-group.ts](examples/v4/phonebook-group.ts) | `POST /phonebook/group` | ساخت گروه |
+| [phonebook-group-with-contacts.ts](examples/v4/phonebook-group-with-contacts.ts) | `POST /phonebook/group-with-contacts` | ساخت گروه همراه مخاطبان |
+| [phonebook-contacts.ts](examples/v4/phonebook-contacts.ts) | `POST /phonebook/contacts` | افزودن یا ویرایش مخاطبان |
+| [phonebook-contacts-remove.ts](examples/v4/phonebook-contacts-remove.ts) | `POST /phonebook/contacts/remove` | حذف مخاطبان گروه |
+| [campaign-draft.ts](examples/v4/campaign-draft.ts) | `POST /campaign/draft` | پیش‌نویس و برآورد هزینه |
+| [campaign-draft-finalize.ts](examples/v4/campaign-draft-finalize.ts) | `POST /campaign/draft/finalize` | نهایی‌سازی پیش‌نویس |
+| [campaign-submit.ts](examples/v4/campaign-submit.ts) | `POST /campaign/submit` | ساخت و نهایی‌سازی کمپین |
+| [campaign-get.ts](examples/v4/campaign-get.ts) | `POST /campaign/get` | پیشرفت و هزینه کمپین |
+| [campaign-search.ts](examples/v4/campaign-search.ts) | `POST /campaign/search` | جست‌وجوی صفحه‌به‌صفحه |
+| [campaign-recipients.ts](examples/v4/campaign-recipients.ts) | `POST /campaign/recipients` | گیرندگان و وضعیت آن‌ها |
+</div>
+
+در همه درخواست‌ها هدر `source-app: fsc-nextjs` برای شناسایی این
+مخزن ارسال می‌شود. در نسخه ۴ متن و شناسه‌ها در نمونه‌های سمت سرور ساخته شده‌اند؛
+پیش از استفاده، نشست، مالکیت داده‌ها و محدودیت نرخ پروژه خودتان را پیاده کنید.
 
 پنج تابع در این فایل‌ها عمداً خالی‌اند و چیزی برنمی‌گردانند: `lookupOrders` و
 `lookupShipments` و `ownedMessageIds` و `ownedTraceIds` و `storeInbox`. جای

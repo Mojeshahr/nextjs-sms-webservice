@@ -9,7 +9,7 @@
 Talk to the <a href="https://payam-resan.com"><b>Payam Resan SMS panel</b></a> from Next.js<br>
 One route per API method, with a key that never reaches the browser
 
-[![API](https://img.shields.io/badge/API-V3-0a7cbd)](https://payam-resan.com)
+[![API](https://img.shields.io/badge/API-V3%20%26%20V4-0a7cbd)](https://payam-resan.com)
 [![Next.js](https://img.shields.io/badge/Next.js-15-000000)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)](tsconfig.json)
 [![License](https://img.shields.io/badge/license-MIT-6e7781)](LICENSE)
@@ -49,7 +49,7 @@ Treat the sandbox as a simulator, not a mirror of your account. Its credit is
 always `1234567`, its sender lines are made up, and it accepts any key. Success
 there says nothing about whether your key is valid.
 
-## Methods
+## V3 methods
 
 | Example | Method | What it does |
 |---|---|---|
@@ -66,6 +66,45 @@ there says nothing about whether your key is valid.
 | [status-by-id.ts](examples/v3/status-by-id.ts) | `StatusById` | delivery status by system id |
 | [status-by-user-trace-id.ts](examples/v3/status-by-user-trace-id.ts) | `StatusByUserTraceId` | delivery status by your own id |
 | [get-inbox.ts](examples/v3/get-inbox.ts) | `GetInbox` | incoming messages |
+
+## V4 methods
+
+V4 uses `/uapi/v4`, lower-case JSON fields, and the response envelope
+`success`, `errorCode`, `error`, `moreInfo`, and `result`. Message,
+trace, group, and campaign IDs remain strings.
+
+| Example | Method and path | What it does |
+|---|---|---|
+| [get-account-info.ts](examples/v4/get-account-info.ts) | `POST /GetAccountInfo` | credit and allowed sender lines |
+| [send.ts](examples/v4/send.ts) | `POST /Send` | one text to recipients with trace IDs |
+| [send-bulk.ts](examples/v4/send-bulk.ts) | `POST /SendBulk` | one text to many recipients |
+| [send-multiple.ts](examples/v4/send-multiple.ts) | `POST /SendMultiple` | different text per recipient |
+| [send-otp.ts](examples/v4/send-otp.ts) | `POST /SendOtp` | 4–8 digit SMS code |
+| [send-voice-otp.ts](examples/v4/send-voice-otp.ts) | `POST /SendVoiceOtp` | 4–8 digit voice code |
+| [send-token-multi.ts](examples/v4/send-token-multi.ts) | `POST /SendTokenMulti` | approved template to many recipients |
+| [send-token-single.ts](examples/v4/send-token-single.ts) | `POST /SendTokenSingle` | template with separate parameters |
+| [send-token-single-get.ts](examples/v4/send-token-single-get.ts) | `GET /SendTokenSingle` | template query variant |
+| [send-token-single-concat-param.ts](examples/v4/send-token-single-concat-param.ts) | `POST /SendTokenSingleConcatParam` | template with semicolon parameters |
+| [send-token-single-concat-param-get.ts](examples/v4/send-token-single-concat-param-get.ts) | `GET /SendTokenSingleConcatParam` | query variant |
+| [get-token.ts](examples/v4/get-token.ts) | `POST /GetToken` | templates and approval status |
+| [status-by-id.ts](examples/v4/status-by-id.ts) | `POST /StatusById` | delivery status by message ID |
+| [status-by-user-trace-id.ts](examples/v4/status-by-user-trace-id.ts) | `POST /StatusByUserTraceId` | delivery status by your trace ID |
+| [get-inbox.ts](examples/v4/get-inbox.ts) | `POST /GetInbox` | unread incoming messages |
+| [phonebook-groups.ts](examples/v4/phonebook-groups.ts) | `POST /phonebook/groups` | list phonebook groups |
+| [phonebook-group.ts](examples/v4/phonebook-group.ts) | `POST /phonebook/group` | create a group |
+| [phonebook-group-with-contacts.ts](examples/v4/phonebook-group-with-contacts.ts) | `POST /phonebook/group-with-contacts` | create a group with contacts |
+| [phonebook-contacts.ts](examples/v4/phonebook-contacts.ts) | `POST /phonebook/contacts` | add or update contacts |
+| [phonebook-contacts-remove.ts](examples/v4/phonebook-contacts-remove.ts) | `POST /phonebook/contacts/remove` | remove group contacts |
+| [campaign-draft.ts](examples/v4/campaign-draft.ts) | `POST /campaign/draft` | draft and cost estimate |
+| [campaign-draft-finalize.ts](examples/v4/campaign-draft-finalize.ts) | `POST /campaign/draft/finalize` | finalize a draft |
+| [campaign-submit.ts](examples/v4/campaign-submit.ts) | `POST /campaign/submit` | create and finalize a campaign |
+| [campaign-get.ts](examples/v4/campaign-get.ts) | `POST /campaign/get` | campaign progress and costs |
+| [campaign-search.ts](examples/v4/campaign-search.ts) | `POST /campaign/search` | paginated campaign search |
+| [campaign-recipients.ts](examples/v4/campaign-recipients.ts) | `POST /campaign/recipients` | paginated recipients and statuses |
+
+All requests send `source-app: fsc-nextjs`. The examples keep
+request content on the server; add your application's session, ownership, and
+rate limiting before production use.
 
 Five functions in these files are empty on purpose and return nothing:
 `lookupOrders`, `lookupShipments`, `ownedMessageIds`, `ownedTraceIds` and

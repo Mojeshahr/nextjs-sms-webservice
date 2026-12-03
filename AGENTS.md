@@ -1,12 +1,12 @@
 # Working with this repository
 
 You are looking at Next.js route handlers for the **Payam Resan** SMS web
-service (`www.payam-resan.com`, API V3), an Iranian SMS provider. Someone is
+service (`www.payam-resan.com`, API V3 and V4), an Iranian SMS provider. Someone is
 probably asking you to add SMS to a Next.js application.
 
-The handlers live in `examples/v3/`, one file per service method, named after
-the method. Each is a complete App Router route: copy it into the user's project
-at the matching path and it runs.
+The handlers live in `examples/v3/` and `examples/v4/`, one file per service
+method, named after the method. Each is a complete App Router route: copy it
+into the user's project at the matching path and it runs.
 
 ```bash
 cp examples/v3/send-bulk.ts ~/my-app/app/api/sms/send-bulk/route.ts
@@ -48,8 +48,9 @@ nobody ships on top of the stub by accident. Replace it with the app's real
 session check — NextAuth, Clerk, a signed cookie, anything whose result the
 browser cannot forge.
 
-**They never take the message text from the browser.** In all thirteen handlers
-the text is composed on the server. Text arriving in the request body means
+**They never take the message text from the browser.** In the V3 handlers and
+V4 examples, send content is composed on the server. Text arriving in the
+request body means
 anyone can send anything from the user's sender line.
 
 The recipient has two cases. In `send-bulk.ts`, `send-multiple.ts` and
@@ -79,12 +80,21 @@ export const dynamic = 'force-dynamic';
 Without `force-dynamic` a `GET` handler can be statically optimised and the
 user gets a cached answer for a live balance.
 
-## Rule 4: inspect the HTTP status and `Success`
+Every upstream request also sends the identifying header
+`source-app: fsc-nextjs`.
+
+## Rule 4: inspect the HTTP status and the success discriminator
 
 Normal V3 operations return `200`; the GET and POST `SendTokenSingleConcatParam`
 operations also document `429` and `default` responses. A non-2xx response may not
 have the normal envelope. `answer.ok` alone does not establish API success;
 inspect `Success` when an envelope is present.
+
+V4 uses `https://www.payam-resan.com/uapi/v4`, lower-case JSON field names, and
+the envelope fields `success`, `errorCode`, `error`, `moreInfo`, and `result`.
+Its message, trace, group, and campaign IDs are strings. V4 GET template
+variants use the documented upper-case query names and should be avoided when
+POST is available because the key appears in the URL.
 
 The envelope is typed as a discriminated union on `Success`, so the compiler
 refuses to let you read `Result` before checking:
@@ -97,6 +107,10 @@ type Envelope<T> =
 
 Do not defeat it with `!`, `as`, or optional chaining. If narrowing fails, the
 code is wrong, not the type.
+
+For V4, use the equivalent discriminated union with lower-case field names and
+validate the response shape before reading it. A non-2xx response may not have
+the normal envelope in either version.
 
 Return `502` when the service rejects the call: the user's own API did nothing
 wrong, the upstream did.
@@ -121,6 +135,11 @@ rejected.
 
 **Prefer `SendBulk` over `Send`.** `Send` is a `GET` upstream: the key ends up
 in the URL and the web server log. Same for `send-token-single-get`.
+
+V4 also includes `SendOtp`, `SendVoiceOtp`, phonebook operations under
+`/phonebook/`, and campaign operations under `/campaign/`. Its `Send` and
+`SendBulk` operations are POST requests and use the same request shape. The
+complete V4 method list is documented in the repository README.
 
 ## Rule 6: phone numbers, the 99 cap, and `UserTraceId`
 
@@ -170,6 +189,7 @@ permanently. It belongs in a cron job — a Vercel Cron route or a scheduled
 worker — that writes straight to the database.
 
 The sender field is called `Form`, not `From`. That is the service's spelling.
+V4 calls the same field `from`; V4 inbox messages are marked read when returned.
 
 ## TypeScript 6, not 7
 
@@ -185,6 +205,10 @@ misleading "module not found". This repository pins `typescript@^6`.
 Replace `V3` with `V3SandBox` in the URL. No message is sent and no credit is
 spent. `TokenList` returns mock templates there; use production for the account's
 real templates.
+
+For V4, use `https://www.payam-resan.com/uapi/v4/sandbox` without a trailing
+slash. The V4 sandbox does not support `SendMultiple`; a `404` or `405` there is
+not a passing test.
 
 The sandbox is a simulator, not a mirror of the account: credit is always
 `1234567`, sender lines are invented, and **it accepts any key**. Success there
