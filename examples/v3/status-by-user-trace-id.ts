@@ -54,11 +54,15 @@ export async function POST(request: Request) {
     'https://www.payam-resan.com/api/V3/StatusByUserTraceId',
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'source-app': 'fsc-nextjs' },
       body: JSON.stringify({ ApiKey: apiKey, UserTraceIds: traceIds }),
       signal: AbortSignal.timeout(30_000),
     },
   );
+
+  if (!answer.ok) {
+    return Response.json({ error: 'خطای HTTP از وب‌سرویس' }, { status: 502 });
+  }
 
   const response = (await answer.json()) as Envelope<StatusItem[]>;
 

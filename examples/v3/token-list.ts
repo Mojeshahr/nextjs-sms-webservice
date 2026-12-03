@@ -39,10 +39,14 @@ export async function GET(request: Request) {
 
   const answer = await fetch('https://www.payam-resan.com/api/V3/TokenList', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'source-app': 'fsc-nextjs' },
     body: JSON.stringify({ ApiKey: apiKey }),
     signal: AbortSignal.timeout(30_000),
   });
+
+  if (!answer.ok) {
+    return Response.json({ error: 'خطای HTTP از وب‌سرویس' }, { status: 502 });
+  }
 
   const response = (await answer.json()) as Envelope<Template[]>;
 

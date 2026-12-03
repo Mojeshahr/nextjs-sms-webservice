@@ -58,8 +58,12 @@ export async function POST(request: Request) {
 
   const answer = await fetch(
     `https://www.payam-resan.com/api/V3/SendTokenSingle?${query}`,
-    { signal: AbortSignal.timeout(30_000) },
+    { headers: { 'source-app': 'fsc-nextjs' }, signal: AbortSignal.timeout(30_000) },
   );
+
+  if (!answer.ok) {
+    return Response.json({ error: 'خطای HTTP از وب‌سرویس' }, { status: 502 });
+  }
 
   const response = (await answer.json()) as Envelope<TokenSentMessage[]>;
 

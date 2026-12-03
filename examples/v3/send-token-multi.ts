@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   // ترتیب آرایه همان ترتیب شماره جای‌گاه است، نه ترتیب ظاهرش در متن.
   const answer = await fetch('https://www.payam-resan.com/api/V3/SendTokenMulti', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'source-app': 'fsc-nextjs' },
     body: JSON.stringify({
       ApiKey: apiKey,
       TemplateKey: 'postcode',
@@ -65,6 +65,10 @@ export async function POST(request: Request) {
     }),
     signal: AbortSignal.timeout(30_000),
   });
+
+  if (!answer.ok) {
+    return Response.json({ error: 'خطای HTTP از وب‌سرویس' }, { status: 502 });
+  }
 
   const response = (await answer.json()) as Envelope<TokenSentMessage[]>;
 
